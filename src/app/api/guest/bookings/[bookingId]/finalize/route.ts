@@ -1,3 +1,4 @@
+import { wakeBookingTelegram } from "@/lib/notifications/telegram-wakeup";
 import { z } from "zod";
 import { signatureStrokesSchema } from "@/lib/electronic-signature";
 import { normalizeSignatureImage } from "@/lib/signature-image";
@@ -83,6 +84,7 @@ export async function POST(
         },
         400,
       );
+    after(() => wakeBookingTelegram(id));
     after(async () => {
       try {
         if (process.env.RESEND_ENABLED !== "true") return;

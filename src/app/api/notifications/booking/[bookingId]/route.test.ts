@@ -9,6 +9,12 @@ const m = vi.hoisted(() => ({
   dispatch: vi.fn(),
   server: vi.fn(),
   ready: vi.fn(),
+  after: vi.fn(),
+  telegram: vi.fn(),
+}));
+vi.mock("next/server", () => ({ after: m.after }));
+vi.mock("@/lib/notifications/telegram-wakeup", () => ({
+  wakeBookingTelegram: m.telegram,
 }));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
@@ -117,4 +123,17 @@ it("cannot deliver before database security and activation are verified", async 
   m.ready.mockResolvedValue(false);
   expect((await call()).status).toBe(503);
   expect(m.dispatch).not.toHaveBeenCalled();
+});
+
+it("wakes Telegram independently when customer email is disabled", async () => {
+  vi.stubEnv("RESEND_ENABLED", "false");
+  await call();
+  await m.after.mock.calls[0][0]();
+  expect(m.telegram).toHaveBeenCalledWith(id);
+  expect(m.dispatch).not.toHaveBeenCalled();
+});
+it("does not wake Telegram for another customer's booking", async () => {
+  m.customer.mockResolvedValue({ data: { auth_user_id: "someone-else" } });
+  await call();
+  expect(m.after).not.toHaveBeenCalled();
 });

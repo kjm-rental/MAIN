@@ -117,3 +117,21 @@ it("does not respond to customers or infer an owner when no owner is configured"
   expect((await POST(request(update("/start")))).status).toBe(200);
   expect(mocks.send).not.toHaveBeenCalled();
 });
+
+it("allows commands from the explicitly configured second account", async () => {
+  vi.stubEnv("TELEGRAM_ADDITIONAL_CHAT_IDS", "456");
+  const payload = update("/start");
+  payload.message.chat.id = 456;
+  expect((await POST(request(payload))).status).toBe(200);
+  expect(mocks.send).toHaveBeenCalledWith(
+    456,
+    expect.stringContaining("Welcome"),
+  );
+});
+it("keeps accounts outside both configured owners blocked", async () => {
+  vi.stubEnv("TELEGRAM_ADDITIONAL_CHAT_IDS", "456");
+  const payload = update("/start");
+  payload.message.chat.id = 789;
+  await POST(request(payload));
+  expect(mocks.send).not.toHaveBeenCalled();
+});

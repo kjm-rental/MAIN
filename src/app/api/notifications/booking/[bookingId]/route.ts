@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { wakeBookingTelegram } from "@/lib/notifications/telegram-wakeup";
 import { notificationReady } from "@/lib/notifications/readiness";
 import { bookingRequestOrigin } from "@/lib/notifications/booking-test";
 import { z } from "zod";
@@ -37,6 +39,7 @@ export async function POST(
       .maybeSingle();
     if (customer.error || customer.data?.auth_user_id !== auth.data.user.id)
       return respond(404);
+    after(() => wakeBookingTelegram(id.data));
     if (process.env.RESEND_ENABLED !== "true")
       return Response.json(
         { delivery: "disabled" },

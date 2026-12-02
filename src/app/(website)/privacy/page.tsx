@@ -32,7 +32,7 @@ const sections = [
     id: "verification",
     title: "Identity documents and driving eligibility",
     paragraphs: [
-      "The booking flow requests a government-issued identity document for Philippine residents or a passport for international visitors, the front of your driver’s license, an optional license back, and an International Driving Permit where applicable. We also collect the names on your identity document and license, license issuing country and expiry date, permitted vehicle categories, and, for international visitors, your Philippines entry date.",
+      "The booking flow requests a government-issued identity document for Philippine residents or a passport for international visitors, plus the front of your driver’s license. KJM reviews your identity and driving eligibility from the uploaded documents before pickup.",
       "Uploaded copies can contain additional information such as your photograph, signature, document number, date of birth, address, and nationality. Government-issued identifiers and other information appearing on these documents may be sensitive personal information under Philippine law. Submit only the requested documents and avoid including unrelated information or another person’s documents.",
       "We use the documents to check identity, consistency of submitted details, document validity, and driving eligibility. The website includes server-side optical character recognition (OCR) and automated screening of supported images. This screening is advisory; KJM staff must review and approve verification. We also keep document metadata, verification status, review notes, and resubmission history. Automated screening alone does not authorize motorcycle release.",
     ],

@@ -4,6 +4,10 @@ const mocks = vi.hoisted(() => ({
   rpc: vi.fn(),
   after: vi.fn(),
   notify: vi.fn(),
+  telegram: vi.fn(),
+}));
+vi.mock("@/lib/notifications/telegram-wakeup", () => ({
+  wakeBookingTelegram: mocks.telegram,
 }));
 vi.mock("next/server", () => ({ after: mocks.after }));
 vi.mock("@/lib/guest-checkout/server", () => ({
@@ -70,7 +74,9 @@ it.each(["pending", "confirmed"])(
         p_terms_accepted: true,
       },
     );
-    expect(mocks.after).toHaveBeenCalledTimes(1);
+    expect(mocks.after).toHaveBeenCalledTimes(2);
+    await mocks.after.mock.calls[0][0]();
+    expect(mocks.telegram).toHaveBeenCalledWith(id);
   },
 );
 it("denies a different browser before mutating or queuing email", async () => {

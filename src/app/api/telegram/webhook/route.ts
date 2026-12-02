@@ -78,12 +78,18 @@ export async function POST(request: Request) {
     return respond(200);
   }
   // This bot is owner-only. Never learn or trust a recipient from an update.
-  const owner = process.env.TELEGRAM_OWNER_CHAT_ID;
+  const owners = [
+    process.env.TELEGRAM_OWNER_CHAT_ID || "",
+    ...(process.env.TELEGRAM_ADDITIONAL_CHAT_IDS || "").split(","),
+  ]
+    .map((id) => id.trim())
+    .filter(Boolean);
   if (
-    !owner ||
-    !/^[1-9]\d*$/.test(owner) ||
-    !Number.isSafeInteger(Number(owner)) ||
-    message.chat.id !== Number(owner)
+    !owners.length ||
+    owners.some(
+      (id) => !/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id)),
+    ) ||
+    !owners.includes(String(message.chat.id))
   )
     return respond(200);
   const reply = telegramCommandReply(message.text);

@@ -147,3 +147,27 @@ it("fails closed when the color-aware database function has not been applied", a
   expect((await POST(request())).status).toBe(503);
   expect(mocks.rpc).toHaveBeenCalledTimes(1);
 });
+
+it.each(["philippine_resident", "international_visitor"])(
+  "accepts %s booking without removed document metadata",
+  async (customerType) => {
+    const simplified = { ...payload, p_customer_type: customerType } as Record<
+      string,
+      unknown
+    >;
+    for (const key of [
+      "p_license_country",
+      "p_license_expiration",
+      "p_entry_date",
+      "p_identity_name",
+      "p_license_name",
+      "p_vehicle_categories",
+    ])
+      delete simplified[key];
+    expect((await POST(request(simplified))).status).toBe(200);
+    const saved = mocks.rpc.mock.calls[0][1].p_payload;
+    expect(saved).not.toHaveProperty("p_license_country");
+    expect(saved).not.toHaveProperty("p_license_expiration");
+    expect(saved).not.toHaveProperty("p_entry_date");
+  },
+);

@@ -96,9 +96,6 @@ type Form = {
   phone: string;
   country: string;
   customerType: "philippine_resident" | "international_visitor";
-  licenseCountry: string;
-  licenseExpiration: string;
-  entryDate: string;
 };
 const initial: Form = {
   pickup: "",
@@ -108,9 +105,6 @@ const initial: Form = {
   phone: "",
   country: "",
   customerType: "philippine_resident",
-  licenseCountry: "Philippines",
-  licenseExpiration: "",
-  entryDate: "",
 };
 type BookingExtra = {
   compatible_model_ids?: string[];
@@ -207,7 +201,6 @@ export function BookingCheckout({
     return result as ServiceQuote;
   }
 
-  const documentDetails = useRef<HTMLDetailsElement>(null);
   const stepBody = useRef<HTMLDivElement>(null);
   const [motorcycle, setMotorcycle] = useState(initialMotorcycle);
   const [selectedColor, setSelectedColor] = useState("");
@@ -594,10 +587,6 @@ export function BookingCheckout({
           throw new Error(
             "Upload the required identity and driver's license documents.",
           );
-        if (!form.licenseExpiration) {
-          documentDetails.current?.setAttribute("open", "");
-          throw new Error("Complete the required document information below.");
-        }
       }
       if (step === 3) {
         if (
@@ -734,9 +723,6 @@ export function BookingCheckout({
           p_phone: form.phone,
           p_country: form.country,
           p_customer_type: form.customerType,
-          p_license_country: form.licenseCountry,
-          p_license_expiration: form.licenseExpiration,
-          p_entry_date: form.entryDate || null,
           p_privacy_consent: true,
           p_declaration: true,
           p_deposit_option: depositOption,
@@ -1276,10 +1262,6 @@ export function BookingCheckout({
                             setForm((v) => ({
                               ...v,
                               customerType: choice.value,
-                              licenseCountry:
-                                choice.value === "philippine_resident"
-                                  ? "Philippines"
-                                  : "",
                             }))
                           }
                         />
@@ -1375,65 +1357,7 @@ export function BookingCheckout({
                       setFiles((v) => ({ ...v, drivers_license_front: f }))
                     }
                   />
-                  <Upload
-                    file={files.drivers_license_back}
-                    label="Driver's license back (optional)"
-                    onChange={(f) =>
-                      setFiles((v) => ({ ...v, drivers_license_back: f }))
-                    }
-                  />
-                  {form.customerType === "international_visitor" && (
-                    <Upload
-                      file={files.international_driving_permit}
-                      label="International Driving Permit (if applicable)"
-                      onChange={(f) =>
-                        setFiles((v) => ({
-                          ...v,
-                          international_driving_permit: f,
-                        }))
-                      }
-                    />
-                  )}
                 </div>
-                <details
-                  ref={documentDetails}
-                  className="minimal-document-info"
-                  open
-                >
-                  <summary>
-                    <span className="document-info-title">
-                      <FileCheck2 size={18} aria-hidden="true" /> Details from
-                      your documents
-                    </span>
-                    <span>Required</span>
-                  </summary>
-                  <p className="document-info-hint">
-                    Enter your license country and expiry date. KJM will check
-                    your name and driving eligibility from the uploaded
-                    documents.
-                  </p>
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <Input
-                      label="License issuing country"
-                      value={form.licenseCountry}
-                      onChange={(v) => update("licenseCountry", v)}
-                    />
-                    <Input
-                      label="License expiration"
-                      type="date"
-                      value={form.licenseExpiration}
-                      onChange={(v) => update("licenseExpiration", v)}
-                    />
-                    {form.customerType === "international_visitor" && (
-                      <Input
-                        label="Philippines entry date"
-                        type="date"
-                        value={form.entryDate}
-                        onChange={(v) => update("entryDate", v)}
-                      />
-                    )}
-                  </div>
-                </details>
               </div>
             )}
             {step === 3 && (
