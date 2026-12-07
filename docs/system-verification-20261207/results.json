@@ -1,0 +1,297 @@
+{
+  "date": "2026-12-07",
+  "timezone": "Asia/Manila",
+  "automated": {
+    "admin": {
+      "tests": 546,
+      "lint": "passed",
+      "typecheck": "passed",
+      "productionBuild": "passed"
+    },
+    "main": {
+      "tests": 511,
+      "lint": "passed",
+      "typecheck": "passed",
+      "productionBuild": "passed"
+    }
+  },
+  "liveChecks": {
+    "authenticatedAdminPages": [
+      {
+        "path": "/dashboard",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 70004
+      },
+      {
+        "path": "/dashboard/bookings",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 145177
+      },
+      {
+        "path": "/dashboard/calendar",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 133823
+      },
+      {
+        "path": "/dashboard/fleet",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 91328
+      },
+      {
+        "path": "/dashboard/customers",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 213333
+      },
+      {
+        "path": "/dashboard/verifications",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 108681
+      },
+      {
+        "path": "/dashboard/deposits",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 137849
+      },
+      {
+        "path": "/dashboard/finance",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 74389
+      },
+      {
+        "path": "/dashboard/reports",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 56231
+      },
+      {
+        "path": "/dashboard/settings",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 241302
+      },
+      {
+        "path": "/dashboard/settings/notifications",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 350091
+      },
+      {
+        "path": "/dashboard/bookings/[id]",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 134650
+      },
+      {
+        "path": "/dashboard/bookings/[id]",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 149423
+      }
+    ],
+    "updatedLocalAdminPages": [
+      {
+        "path": "/dashboard",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 69115
+      },
+      {
+        "path": "/dashboard/bookings",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 143196
+      },
+      {
+        "path": "/dashboard/calendar",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 132996
+      },
+      {
+        "path": "/dashboard/fleet",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 90399
+      },
+      {
+        "path": "/dashboard/customers",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 211584
+      },
+      {
+        "path": "/dashboard/verifications",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 107967
+      },
+      {
+        "path": "/dashboard/deposits",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 136659
+      },
+      {
+        "path": "/dashboard/finance",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 73629
+      },
+      {
+        "path": "/dashboard/reports",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 55471
+      },
+      {
+        "path": "/dashboard/settings",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 238801
+      },
+      {
+        "path": "/dashboard/settings/notifications",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 347614
+      },
+      {
+        "path": "/dashboard/bookings/[id]",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 133284
+      },
+      {
+        "path": "/dashboard/bookings/[id]",
+        "status": 200,
+        "error": false,
+        "redirect": null,
+        "bytes": 148057
+      }
+    ],
+    "publishedMotorcycleBookingPages": 10,
+    "availabilityApis": "passed for all 10 models",
+    "deliveryPickupCombinations": 25,
+    "unauthenticatedGuestAccess": "denied",
+    "unauthenticatedWorkers": "401",
+    "confirmedMissingUnitOrWithExpiry": 0,
+    "overlappingConfirmedOrActiveReservations": 0,
+    "telegramBotAuthentication": "passed",
+    "telegramOwnerChatAccessible": true,
+    "resendDomain": "kjmride.com",
+    "resendDomainStatus": "verified",
+    "contractPdfExport": {
+      "status": 200,
+      "contentType": "application/pdf",
+      "header": "%PDF-"
+    }
+  },
+  "databaseRollbackChecks": {
+    "cashFinalizationAndDrawnSignature": "passed",
+    "qrphPaymentBeforeConfirmation": "passed",
+    "qrphDuplicateCreditProtection": "passed",
+    "internationalManualReviewAndAdminConfirmation": "passed",
+    "allNotificationEligibilityBranches": "passed",
+    "bothNotificationWorkerClaims": "passed",
+    "syntheticRowsCommitted": 0,
+    "providerCallsInDatabaseTests": 0,
+    "reviewedLicenseExpiry": {
+      "passed": true,
+      "checks": [
+        "missing expiry can be recorded without approving",
+        "expired dates rejected",
+        "stale document versions rejected",
+        "existing date cannot be rewritten",
+        "retry is idempotent",
+        "anonymous and service-role execution denied",
+        "subsequent genuine category review and confirmation succeed"
+      ]
+    }
+  },
+  "liveRepair": [
+    {
+      "version": "202612070052",
+      "name": "fix_notification_eligibility_aliases",
+      "applied": true,
+      "migrationHistoryRecorded": true,
+      "cause": "SQL aliases collided with the PL/pgSQL booking record in document-receipt and pickup-instruction eligibility branches"
+    },
+    {
+      "version": "202612070053",
+      "name": "record_reviewed_license_expiry",
+      "applied": true,
+      "migrationHistoryRecorded": true,
+      "cause": "Online guest checkout accepts missing license expiry but the Admin review UI had no way to record it before approval."
+    }
+  ],
+  "notificationQueueSnapshot": {
+    "emailPending": 574,
+    "emailEligiblePending": 173,
+    "telegramPending": 424,
+    "telegramEligiblePending": 103,
+    "realEndToEndTest": {
+      "ownerAuthorized": true,
+      "email": "delivered",
+      "telegram": "accepted in private owner chat",
+      "syntheticBookingCreated": false
+    }
+  },
+  "adminUiFixes": {
+    "oldestFirst": "verified in authenticated local output",
+    "receivedDateColumn": "verified",
+    "testFilter": "verified",
+    "actionableConfirmationErrors": "tested",
+    "deployed": true,
+    "deploymentBlocker": null,
+    "reviewedLicenseExpiryField": "implemented and verified in authenticated local page output",
+    "productionUrl": "https://kjmadmin.vercel.app",
+    "deploymentId": "dpl_J1dxPX1XqYpbANaohK1aYdNdD3KM",
+    "deploymentInspector": "https://vercel.com/kjmmotorental-5805/kjmadmin/J1dxPX1XqYpbANaohK1aYdNdD3KM",
+    "liveOrderingCheck": {
+      "bookings": 30,
+      "oldestFirst": true,
+      "receivedColumn": true,
+      "testFilter": true
+    },
+    "liveLicenseExpiryField": "verified on both checked verification pages",
+    "sourceSync": "Source changes are committed alongside this verification record; remote publication is tracked by Git."
+  },
+  "limitations": [
+    "No real payment was initiated. QRPh provider availability and transactional settlement were checked separately.",
+    "HTTP/server-rendered page checks were completed; visual browser checks were unavailable because Safari control was denied.",
+    "The transport test succeeded, but a scheduled worker run after the database repair has not yet been observed."
+  ]
+}
