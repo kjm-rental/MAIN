@@ -34,6 +34,7 @@ export type MotorcycleModel = Readonly<{
   weeklyRatePhp?: number;
   monthlyRatePhp?: number;
   description: string;
+  colors?: readonly string[];
   specifications: MotorcycleSpecifications;
   primaryImage?: MotorcycleMedia;
   galleryImages?: readonly MotorcycleMedia[];

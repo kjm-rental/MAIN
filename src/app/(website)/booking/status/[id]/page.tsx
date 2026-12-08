@@ -1,8 +1,6 @@
 import { rentalDuration } from "@/lib/rental-duration";
 import { rentalPricingRows } from "@/lib/rental-pricing";
 import { BookingEmailStatus } from "@/components/website/booking-email-status";
-import { parseVerificationProgress } from "@/lib/verification-progress";
-import { VerificationChecks } from "@/components/website/verification-checks";
 import { VerificationResubmission } from "@/components/website/verification-resubmission";
 import { isMissingDepositSchema } from "@/lib/security-deposits";
 import { notFound } from "next/navigation";
@@ -93,12 +91,7 @@ export default async function BookingStatusPage({
           p_booking_id: id,
         })
       : null;
-  const progressResult = verification
-    ? await supabase.rpc("get_verification_progress", { p_booking_id: id })
-    : null;
-  const progress = progressResult?.error
-    ? null
-    : parseVerificationProgress(progressResult?.data);
+
   const pending = ["pending", "submitted"].includes(booking.status);
   const rows = [
     ["Motorcycle", model?.display_name ?? "—"],
@@ -212,12 +205,9 @@ export default async function BookingStatusPage({
           </dl>
           <BookingEmailStatus bookingId={id} />
           {verification && (
-            <VerificationChecks
-              key={progress?.checks[0]?.id ?? "pending"}
-              bookingId={id}
-              allowChecks={["pending", "confirmed"].includes(booking.status)}
-              initialProgress={progress}
-            />
+            <p className="text-muted p-4 text-sm">
+              KJM staff review your uploaded documents directly.
+            </p>
           )}
           {verification?.overall_status === "resubmission_required" &&
             ["pending", "confirmed"].includes(booking.status) && (

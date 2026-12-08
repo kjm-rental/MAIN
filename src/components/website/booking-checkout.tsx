@@ -4,10 +4,6 @@ import {
   extraQuantityLimit,
   isTopBox,
 } from "@/lib/booking-extras";
-import {
-  MotorcycleColorOptions,
-  type MotorcycleColorOption,
-} from "@/components/website/motorcycle-color-options";
 import { customerFieldErrors } from "@/lib/guest-checkout/validation";
 import { rentalDuration } from "@/lib/rental-duration";
 import { DeliveryChoice } from "@/components/website/delivery-choice";
@@ -203,12 +199,6 @@ export function BookingCheckout({
 
   const stepBody = useRef<HTMLDivElement>(null);
   const [motorcycle, setMotorcycle] = useState(initialMotorcycle);
-  const [selectedColor, setSelectedColor] = useState("");
-  const [colorResult, setColorResult] = useState<{
-    key: string;
-    options: MotorcycleColorOption[];
-    error: string;
-  } | null>(null);
   const [step, setStep] = useState(() => initialBookingStep(preselected)),
     [form, setForm] = useState(initial),
     [files, setFiles] = useState<Record<string, File | undefined>>({}),
@@ -340,79 +330,6 @@ export function BookingCheckout({
   useEffect(() => {
     stepBody.current?.scrollTo(0, 0);
   }, [step]);
-  const colorKey = dates
-    ? `${motorcycle.id}:${dates.startAt}:${dates.endAt}`
-    : "";
-  const currentColors = colorResult?.key === colorKey ? colorResult : null;
-  useEffect(() => {
-    if (!dates || !motorcycle.id || draftBookingId || bookingId) return;
-    let cancelled = false;
-    const key = `${motorcycle.id}:${dates.startAt}:${dates.endAt}`;
-    void Promise.resolve(
-      createClient().rpc("get_motorcycle_color_availability", {
-        p_model_id: motorcycle.id,
-        p_start_at: dates.startAt,
-        p_end_at: dates.endAt,
-      }),
-    )
-      .then(({ data, error: colorError }) => {
-        if (cancelled) return;
-        const options = data ?? [];
-        setColorResult({
-          key,
-          options,
-          error: colorError
-            ? "Color availability is temporarily unavailable. Please refresh or contact KJM."
-            : "",
-        });
-        if (!colorError)
-          setSelectedColor((current) => {
-            if (
-              current &&
-              !options.some((o) => o.color === current && o.available_count > 0)
-            )
-              return "";
-            return current;
-          });
-      })
-      .catch(() => {
-        if (!cancelled)
-          setColorResult({
-            key,
-            options: [],
-            error:
-              "Color availability is temporarily unavailable. Please refresh or contact KJM.",
-          });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [dates, motorcycle.id, draftBookingId, bookingId]);
-  async function recheckColor() {
-    if (!dates || !motorcycle.id) throw Error("Choose rental dates first.");
-    const result = await createClient().rpc(
-      "get_motorcycle_color_availability",
-      {
-        p_model_id: motorcycle.id,
-        p_start_at: dates.startAt,
-        p_end_at: dates.endAt,
-      },
-    );
-    if (result.error)
-      throw Error(
-        "Color availability is temporarily unavailable. Please refresh or contact KJM.",
-      );
-    setColorResult({ key: colorKey, options: result.data ?? [], error: "" });
-    if (
-      result.data?.length &&
-      !result.data.some(
-        (o) => o.color === selectedColor && o.available_count > 0,
-      )
-    )
-      throw Error(
-        "Choose an available motorcycle color for these dates. Your previous choice may no longer be available.",
-      );
-  }
   const durationLabel = dates
     ? (rentalDuration(dates.startAt, dates.endAt)?.label ?? "Choose your dates")
     : "Choose your dates";
@@ -421,16 +338,16 @@ export function BookingCheckout({
     ids: string[];
   }>({ key: "", ids: [] });
   const accessoryKey = dates
-    ? `${motorcycle.id}:${dates.startAt}:${dates.endAt}:${selectedColor ?? ""}`
+    ? `${motorcycle.id}:${dates.startAt}:${dates.endAt}`
     : "";
   useEffect(() => {
     if (!dates || !motorcycle.id) return;
     let cancelled = false;
-    const key = `${motorcycle.id}:${dates.startAt}:${dates.endAt}:${selectedColor ?? ""}`;
+    const key = `${motorcycle.id}:${dates.startAt}:${dates.endAt}`;
     void createClient()
       .rpc("get_available_booking_accessories", {
         p_model_id: motorcycle.id,
-        p_selected_color: selectedColor || null,
+        p_selected_color: null,
         p_start_at: dates.startAt,
         p_end_at: dates.endAt,
       })
@@ -444,7 +361,7 @@ export function BookingCheckout({
     return () => {
       cancelled = true;
     };
-  }, [motorcycle.id, dates, selectedColor]);
+  }, [motorcycle.id, dates]);
   const availableExtras = extras.filter(
     (extra) =>
       extraFitsMotorcycle(extra, motorcycle.id ?? undefined) &&
@@ -534,7 +451,6 @@ export function BookingCheckout({
           "Online booking is not open yet. Please contact KJM to plan your ride.",
         );
       if (step === 1) {
-        await recheckColor();
         const period = validateRentalPeriod(form.pickup, form.returnAt);
         if (!motorcycle.id)
           throw new Error("Motorcycle catalog identity is missing.");
@@ -702,7 +618,6 @@ export function BookingCheckout({
         throw Error(
           "Review the delivery and collection quote before submitting.",
         );
-      if (!draftBookingId) await recheckColor();
       const response = await fetch("/api/guest/bookings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -714,7 +629,7 @@ export function BookingCheckout({
           p_payment_method: paymentMethod === "online" ? "qrph" : "cash",
           p_idempotency_key: idempotencyKey.current,
           p_model_id: motorcycle.id,
-          p_selected_color: selectedColor || null,
+          p_selected_color: null,
           p_start_at: dates.startAt,
           p_end_at: dates.endAt,
           p_extra_items: extraItems,
@@ -791,11 +706,7 @@ export function BookingCheckout({
           finalRecord.error ||
             "We couldn’t complete your request. Check your documents and dates, then retry. Your uploaded documents are preserved.",
         );
-      // Advisory checks never delay or change a successfully saved reservation.
-      void fetch(`/api/verification/${booking.booking_id}/prescreen`, {
-        method: "POST",
-        keepalive: true,
-      }).catch(() => undefined);
+      // KJM staff review the uploaded documents directly.
       setReservationStatus(finalRecord.booking_status);
       setReference(booking.booking_reference);
       setBookingId(booking.booking_id);
@@ -821,7 +732,6 @@ export function BookingCheckout({
   }
   const checkoutSummary = (
     <CheckoutSummary
-      selectedColor={selectedColor || null}
       model={motorcycle.model}
       image={motorcycle.primaryImage}
       pickup={form.pickup ? formatBookingDate(form.pickup) : "Choose pickup"}
@@ -902,7 +812,6 @@ export function BookingCheckout({
                         onClick={() => {
                           setMotorcycle(ride);
                           setExtraQuantities({});
-                          setSelectedColor("");
                           window.history.replaceState(
                             null,
                             "",
@@ -988,19 +897,6 @@ export function BookingCheckout({
                   onPickup={(value) => update("pickup", value)}
                   onReturn={(value) => update("returnAt", value)}
                 />
-                {dates && (
-                  <MotorcycleColorOptions
-                    options={currentColors?.options ?? []}
-                    value={selectedColor}
-                    onChange={(color) => {
-                      setSelectedColor(color);
-                      setError("");
-                    }}
-                    loading={!currentColors}
-                    error={currentColors?.error ?? ""}
-                    disabled={busy || Boolean(draftBookingId)}
-                  />
-                )}
                 {dates && (
                   <div className="bg-ocean/5 border-ocean/15 mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 text-sm">
                     <span className="font-bold">{durationLabel}</span>
@@ -1440,7 +1336,6 @@ export function BookingCheckout({
                   </div>
                   <div className="review-ride-line">
                     <span>{motorcycle.model}</span>
-                    {selectedColor && <strong>{selectedColor}</strong>}
                   </div>
                   <p className="text-muted mt-2">
                     {form.fullName} · {form.email}
@@ -1600,11 +1495,6 @@ export function BookingCheckout({
                     : "Your booking request is awaiting KJM approval. Identity and driving-document review continue separately."}{" "}
                   Keep this browser session to view protected status updates.
                 </p>
-                {selectedColor && (
-                  <p className="text-deep-teal mt-3 font-bold">
-                    Selected color: {selectedColor}
-                  </p>
-                )}
                 {bookingId && <BookingEmailStatus bookingId={bookingId} />}
                 {bookingId && (
                   <Link

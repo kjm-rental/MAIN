@@ -24,6 +24,12 @@ export function MotorcycleCard({
         <p className="text-muted mt-3 line-clamp-2 text-sm leading-6">
           {motorcycle.description}
         </p>
+        <p className="text-muted mt-3 text-sm leading-6">
+          <span className="text-deep-teal font-semibold">Colors: </span>
+          {motorcycle.colors?.length
+            ? motorcycle.colors.join(" · ")
+            : "Ask KJM"}
+        </p>
         <p className="text-muted mt-2 text-sm">Starting daily rate</p>
         <div className="mt-4 flex items-end justify-between gap-4">
           <p className="text-ocean text-2xl font-extrabold">

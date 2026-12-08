@@ -66,9 +66,11 @@ export async function POST(request: Request) {
     if (error || !data?.[0])
       return guestResponse(
         {
-          error: error?.message?.includes("color")
-            ? "Your selected color is unavailable. Return to dates and choose another available color."
-            : "We couldn’t save your request. Please check availability and try again. If it continues, contact KJM.",
+          error: error?.message?.startsWith("No motorcycle is available")
+            ? "No motorcycle is available for these dates and selected accessories. Please change your dates or accessories."
+            : error?.message?.includes("color")
+              ? "Your selected color is unavailable. Return to dates and choose another available color."
+              : "We couldn’t save your request. Please check availability and try again. If it continues, contact KJM.",
         },
         503,
       );

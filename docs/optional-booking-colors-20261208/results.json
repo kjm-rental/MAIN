@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Manila",
+  "deployment": "dpl_EkfQW3A488tqgRknuGicS9UDHV6j",
+  "production": "https://kjmride.com",
+  "migration": "202612080055",
+  "migrationApplied": true,
+  "migrationHistoryRecorded": true,
+  "mainTestsPassed": 514,
+  "lint": "passed",
+  "typecheck": "passed",
+  "productionBuild": "passed",
+  "liveChecks": {
+    "listingStatus": 200,
+    "listingColorLabels": 10,
+    "detailStatus": 200,
+    "detailHasColors": true,
+    "detailExplainsAvailability": true,
+    "checkoutStatus": 200,
+    "colorSelectorInCheckout": false
+  },
+  "databaseRollbackChecks": [
+    "Guest request succeeds without a color",
+    "Listing color aggregation",
+    "Unit-specific accessory compatibility",
+    "Remaining units across different colors remain bookable",
+    "Idempotent request retry",
+    "Overbooking rejected"
+  ],
+  "syntheticRowsCommitted": 0,
+  "existingColorSnapshotsPreserved": true
+}

@@ -71,6 +71,9 @@ async function fetchPackageRates(
 }
 
 type CatalogDependencies = Readonly<{
+  fetchColorRows?: () => Promise<
+    readonly { motorcycle_model_id: string; colors: string[] }[]
+  >;
   isConfigured?: boolean;
   fetchRows?: () => Promise<readonly CatalogRow[]>;
   fetchRateRows?: () => Promise<readonly PackageRateRow[]>;
@@ -148,7 +151,7 @@ async function loadPublicMotorcycleCatalog(
     const modelIds = rows.flatMap((row) => (row.id ? [row.id] : []));
     // Media and package rates depend on models, but not on one another.
     // Optional rate failures must never hide an otherwise valid catalog.
-    const [mediaRows, rateRows] = await Promise.all([
+    const [mediaRows, rateRows, colorRows] = await Promise.all([
       dependencies.fetchMediaRows
         ? dependencies.fetchMediaRows()
         : dependencies.fetchRows
@@ -161,6 +164,27 @@ async function loadPublicMotorcycleCatalog(
             : dependencies.fetchRows
               ? []
               : await fetchPackageRates(modelIds);
+        } catch {
+          return [];
+        }
+      })(),
+      (async () => {
+        try {
+          if (dependencies.fetchColorRows)
+            return await dependencies.fetchColorRows();
+          if (dependencies.fetchRows || !modelIds.length) return [];
+          const client = createPublicCatalogClient();
+          const rpc = client.rpc.bind(client) as unknown as (
+            name: string,
+            args: Record<string, unknown>,
+          ) => Promise<{
+            data: { motorcycle_model_id: string; colors: string[] }[] | null;
+            error: unknown;
+          }>;
+          const result = await rpc("get_public_motorcycle_colors", {
+            p_model_ids: modelIds,
+          });
+          return result.error ? [] : (result.data ?? []);
         } catch {
           return [];
         }
@@ -236,6 +260,16 @@ async function loadPublicMotorcycleCatalog(
           description:
             row.description ??
             "Additional model information is pending confirmation.",
+          colors: [
+            ...new Set(
+              colorRows
+                .find((item) => item.motorcycle_model_id === row.id)
+                ?.colors.filter(
+                  (color) => typeof color === "string" && color.trim(),
+                )
+                .map((color) => color.trim()) ?? [],
+            ),
+          ].sort(),
           specifications: {
             manufacturer: row.brand,
             exactModelName: row.exact_model_name ?? row.generation,

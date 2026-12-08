@@ -136,9 +136,6 @@ export function GuestBookingStatus({ id }: { id: string }) {
       );
       if (response.ok) {
         setFile(undefined);
-        void fetch(`/api/verification/${id}/prescreen`, {
-          method: "POST",
-        }).catch(() => undefined);
       }
     } catch {
       setMessage("Upload unavailable. Please try again.");

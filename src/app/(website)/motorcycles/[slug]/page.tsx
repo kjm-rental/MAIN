@@ -118,6 +118,17 @@ async function MotorcycleDetail({ params }: Props) {
               <p className="text-muted mt-6 max-w-xl leading-7">
                 {motorcycle.description}
               </p>
+              <div className="mt-4">
+                <p className="text-deep-teal text-sm font-semibold">
+                  Colors:{" "}
+                  {motorcycle.colors?.length
+                    ? motorcycle.colors.join(" · ")
+                    : "Ask KJM"}
+                </p>
+                <p className="text-muted mt-1 text-xs">
+                  Motorcycle color depends on unit availability.
+                </p>
+              </div>
               <div className="border-deep-teal/10 mt-8 rounded-[1.25rem] border bg-white/60 p-5">
                 <div className="flex gap-3">
                   <CalendarDays

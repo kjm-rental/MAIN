@@ -65,10 +65,6 @@ export function VerificationResubmission({
         throw new Error(
           "This document could not be registered for correction. Your existing verification decision has not been changed. Refresh the page or ask KJM to review the correction request.",
         );
-      await fetch(`/api/verification/${bookingId}/prescreen`, {
-        method: "POST",
-        keepalive: true,
-      }).catch(() => undefined);
       setMessage(
         "Corrected document received. Manual verification is still required.",
       );

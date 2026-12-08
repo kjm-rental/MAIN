@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Manila",
+  "adminDeployment": "dpl_CvsikYT1Hofio1i9mSn49WMWnNwq",
+  "mainDeployment": "dpl_EfW5NLyvqf1HwfD6SiY2KuAodEZC",
+  "migration": "202612080054",
+  "migrationApplied": true,
+  "migrationHistoryRecorded": true,
+  "tests": {
+    "main": 511,
+    "admin": 549,
+    "lint": "passed",
+    "typecheck": "passed",
+    "productionBuilds": "passed"
+  },
+  "liveChecks": {
+    "reportedPendingBookingsChecked": 2,
+    "confirmButtonEnabledForBoth": true,
+    "availableUnitSelectorForBoth": true,
+    "automaticWarningsVisible": false,
+    "checkoutStartsAutomaticScanning": false
+  },
+  "databaseChecks": {
+    "oneStaffDecisionApprovesAndConfirms": true,
+    "missingUnitRollsBackReviews": true,
+    "automaticManualReviewFlagDoesNotBlockStaffApproval": true,
+    "duplicateConfirmationOnRetry": false,
+    "anonymousAndServiceRoleExecution": "denied",
+    "syntheticRowsCommitted": 0
+  },
+  "realBookingDecisionsMadeByAgent": 0,
+  "sourceSync": "Source changes and verification records are included in the corresponding repositories."
+}

@@ -3,6 +3,50 @@ import { describe, expect, it, vi } from "vitest";
 import { getPublicMotorcycleCatalog } from "@/services/public-catalog";
 
 describe("getPublicMotorcycleCatalog", () => {
+  it("attaches only the matching model's display colors without requiring a booking choice", async () => {
+    const result = await getPublicMotorcycleCatalog({
+      isConfigured: true,
+      fetchRows: vi
+        .fn()
+        .mockResolvedValue([
+          {
+            id: "model",
+            slug: "test-ride",
+            is_published: true,
+            archived_at: null,
+            display_name: "Test ride",
+            daily_rate_php: 499,
+          },
+        ]),
+      fetchColorRows: async () => [
+        { motorcycle_model_id: "model", colors: ["White", "Black", "White"] },
+        { motorcycle_model_id: "other", colors: ["Red"] },
+      ],
+    });
+    expect(result.motorcycles[0].colors).toEqual(["Black", "White"]);
+  });
+  it("keeps the catalog usable if optional color information is unavailable", async () => {
+    const result = await getPublicMotorcycleCatalog({
+      isConfigured: true,
+      fetchRows: vi
+        .fn()
+        .mockResolvedValue([
+          {
+            id: "model",
+            slug: "test-ride",
+            is_published: true,
+            archived_at: null,
+            display_name: "Test ride",
+            daily_rate_php: 499,
+          },
+        ]),
+      fetchColorRows: async () => {
+        throw Error("unavailable");
+      },
+    });
+    expect(result.source).toBe("supabase");
+    expect(result.motorcycles[0].colors).toEqual([]);
+  });
   it("fails closed when Supabase is not configured", async () => {
     const result = await getPublicMotorcycleCatalog({ isConfigured: false });
     expect(result.source).toBe("unconfigured");
